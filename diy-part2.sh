@@ -1,20 +1,3 @@
 #!/bin/bash
-#
-# https://github.com/P3TERX/Actions-OpenWrt
-# File name: diy-part2.sh
-# Description: OpenWrt DIY script part 2 (After Update feeds)
-#
-# Copyright (c) 2019-2024 P3TERX <https://p3terx.com>
-#
-# This is free software, licensed under the MIT License.
-# See /LICENSE for more information.
-#
-
-# Modify default IP
-#sed -i 's/192.168.1.1/192.168.50.5/g' package/base-files/files/bin/config_generate
-
-# Modify default theme
-#sed -i 's/luci-theme-bootstrap/luci-theme-argon/g' feeds/luci/collections/luci/Makefile
-
-# Modify hostname
-#sed -i 's/OpenWrt/P3TERX-Router/g' package/base-files/files/bin/config_generate
+sed -i 's/CONFIG_CFG80211_REQUIRE_SIGNED_REGDB=y/# CONFIG_CFG80211_REQUIRE_SIGNED_REGDB is not set/g' target/linux/generic/config-*
+sed -i 's/CONFIG_CFG80211_USE_KERNEL_REGDB_KEYS=y/# CONFIG_CFG80211_USE_KERNEL_REGDB_KEYS is not set/g' target/linux/generic/config-*
