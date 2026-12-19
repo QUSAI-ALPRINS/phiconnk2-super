@@ -1,11 +1,14 @@
 #!/bin/bash
-sed -i 's/CONFIG_CFG80211_REQUIRE_SIGNED_REGDB=y/# CONFIG_CFG80211_REQUIRE_SIGNED_REGDB is not set/g' target/linux/generic/config-*
-sed -i 's/CONFIG_CFG80211_USE_KERNEL_REGDB_KEYS=y/# CONFIG_CFG80211_USE_KERNEL_REGDB_KEYS is not set/g' target/linux/generic/config-*
-
-cat << 'EOF' >> package/firmware/wireless-regdb/Makefile
-
-define Build/Prepare
-	$(call Build/Prepare/Default)
-	printf "country 00:\n\t(2400 - 2483.5 @ 40), (24)\n\t(4900 - 6100 @ 80), (24)\n" > $(PKG_BUILD_DIR)/db.txt
-endef
+# تعديل قاعدة بيانات الترددات في النظام قبل التوقيع والبناء
+cat << 'EOF' > package/firmware/wireless-regdb/patches/999-superchannel.patch
+--- a/db.txt
++++ b/db.txt
+@@ -1,3 +1,8 @@
++country 00:
++	(2400 - 2483.5 @ 40), (24)
++	(4900 - 6100 @ 80), (24)
++
 EOF
+
+# توسيع نطاق الترددات المسموحة في تعريفات الواي فاي mac80211
+sed -i 's/5170 - 5250/4900 - 6100/g' package/kernel/mac80211/files/regdb.txt 2>/dev/null || true
