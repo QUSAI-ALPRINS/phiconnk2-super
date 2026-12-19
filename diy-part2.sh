@@ -1,14 +1,15 @@
 #!/bin/bash
-# تعديل قاعدة بيانات الترددات في النظام قبل التوقيع والبناء
-cat << 'EOF' > package/firmware/wireless-regdb/patches/999-superchannel.patch
---- a/db.txt
-+++ b/db.txt
-@@ -1,3 +1,8 @@
-+country 00:
-+	(2400 - 2483.5 @ 40), (24)
-+	(4900 - 6100 @ 80), (24)
-+
-EOF
+rm -f package/firmware/wireless-regdb/patches/999-superchannel.patch
 
-# توسيع نطاق الترددات المسموحة في تعريفات الواي فاي mac80211
-sed -i 's/5170 - 5250/4900 - 6100/g' package/kernel/mac80211/files/regdb.txt 2>/dev/null || true
+python3 -c '
+p = "package/firmware/wireless-regdb/Makefile"
+txt = open(p).read()
+hook = """define Build/Prepare
+\t$(call Build/Prepare/Default)
+\tprintf "country 00:\\n\\t(2400 - 2483.5 @ 40), (24)\\n\\t(4900 - 6100 @ 80), (24)\\n" > $(PKG_BUILD_DIR)/db.txt
+endef
+
+"""
+txt = txt.replace("$(eval $(call BuildPackage,wireless-regdb))", hook + "$(eval $(call BuildPackage,wireless-regdb))")
+open(p, "w").write(txt)
+'
